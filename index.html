@@ -3,75 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aset Tracker — Ngatur Duit Tanpa Ribet</title>
+<title>Net Worth Tracker — BTC &amp; XAUT</title>
 <style>
-  :root{--bg:#0f1115;--card:#1a1d24;--line:#2a2f3a;--txt:#e8eaf0;--muted:#8b93a3;--green:#22c55e;--red:#ef4444;--accent:#3b82f6;}
+  :root{--bg:#0f1115;--card:#1a1d24;--line:#2a2f3a;--txt:#e8eaf0;--muted:#8b93a3;--green:#22c55e;--red:#ef4444;--accent:#f7931a;}
   *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;}
-  body{background:var(--bg);color:var(--txt);padding:20px;max-width:760px;margin:0 auto;line-height:1.5;}
-  h1{font-size:1.4rem;margin-bottom:2px;}
-  .sub{color:var(--muted);font-size:.85rem;margin-bottom:18px;}
+  body{background:var(--bg);color:var(--txt);padding:20px;max-width:640px;margin:0 auto;line-height:1.5;}
+  h1{font-size:1.3rem;margin-bottom:2px;}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:16px;}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;}
-  .big{font-size:2rem;font-weight:700;margin:4px 0;}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  @media(max-width:560px){.grid{grid-template-columns:1fr;}}
-  h2{font-size:1rem;margin-bottom:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .net{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:16px;margin-bottom:14px;text-align:center;}
+  .net .label{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;}
+  .big{font-size:1.9rem;font-weight:700;margin:4px 0;word-break:break-all;}
+  h2{font-size:.95rem;margin-bottom:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .crypto-row{display:flex;flex-direction:column;gap:8px;padding:12px;background:#11141a;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;}
+  .crypto-top{display:flex;align-items:center;gap:10px;}
+  .coin{font-weight:700;font-size:1rem;width:52px;}
+  .coin small{display:block;color:var(--muted);font-weight:400;font-size:.7rem;}
+  .qty{flex:1;display:flex;align-items:center;gap:6px;background:#0d0f13;border:1px solid var(--line);border-radius:8px;padding:8px 10px;}
+  .qty input{flex:1;background:transparent;border:none;color:var(--txt);font-size:1rem;text-align:right;outline:none;min-width:0;}
+  .qty span{color:var(--muted);font-size:.8rem;}
+  .crypto-meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);}
+  .crypto-meta .val{color:var(--txt);font-weight:600;}
+  .price-upd{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted);margin-top:6px;}
+  .price-upd button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.78rem;}
+  .offline{color:var(--red);}
+  .total{display:flex;justify-content:space-between;font-weight:600;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);}
   .row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
-  .row input{flex:1;background:#11141a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--txt);font-size:.9rem;}
+  .row input{flex:1;background:#11141a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--txt);font-size:.9rem;min-width:0;}
   .row input.nominal{text-align:right;width:130px;flex:0 0 130px;}
-  .row input.nama{min-width:0;}
   .del{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:4px;}
   .del:hover{color:var(--red);}
   .add{background:transparent;border:1px dashed var(--line);color:var(--muted);border-radius:8px;padding:7px;width:100%;cursor:pointer;font-size:.85rem;}
   .add:hover{color:var(--accent);border-color:var(--accent);}
-  .total{display:flex;justify-content:space-between;font-weight:600;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);}
-  .net{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:16px;margin-bottom:14px;text-align:center;}
-  .net .label{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;}
   .pos{color:var(--green);} .neg{color:var(--red);}
-  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:.9rem;font-weight:600;margin-right:8px;}
+  .btn{background:var(--accent);color:#0d0f13;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:.9rem;font-weight:700;margin-right:8px;margin-bottom:8px;}
   .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);}
-  table{width:100%;border-collapse:collapse;font-size:.85rem;}
+  table{width:100%;border-collapse:collapse;font-size:.82rem;}
   th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);}
   th:first-child,td:first-child{text-align:left;}
   th{color:var(--muted);font-weight:600;}
   .up{color:var(--green);} .down{color:var(--red);}
-  .tips{background:#11141a;border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin-top:6px;font-size:.85rem;color:var(--muted);}
+  .tips{background:#11141a;border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin-top:10px;font-size:.85rem;color:var(--muted);}
   .tips b{color:var(--txt);}
 </style>
 </head>
 <body>
-  <h1>📊 Aset Tracker</h1>
-  <div class="sub">Framework "Ngatur Duit Tanpa Ribet" — catat aset &amp; hutang tiap bulan, lihat net worth naik atau turun.</div>
+  <h1>💰 Net Worth Tracker</h1>
+  <div class="sub">BTC &amp; XAUT — harga live otomatis (CoinGecko). Tinggal isi jumlah token.</div>
 
   <div class="net">
     <div class="label">Net Worth (Aset − Hutang)</div>
     <div class="big" id="netWorth">Rp 0</div>
-    <div style="color:var(--muted);font-size:.8rem;" id="netDetail">Aset Rp 0 — Hutang Rp 0</div>
+    <div style="color:var(--muted);font-size:.78rem;" id="netDetail">Aset Rp 0 — Hutang Rp 0</div>
   </div>
 
-  <div class="grid">
-    <div class="card">
-      <h2>💎 Aset</h2>
-      <div id="assets"></div>
-      <button class="add" onclick="addRow('asset')">+ Tambah Aset</button>
-      <div class="total"><span>Total Aset</span><span id="totalAsset">Rp 0</span></div>
+  <div class="card">
+    <h2>🪙 Aset Crypto</h2>
+
+    <div class="crypto-row">
+      <div class="crypto-top">
+        <div class="coin">BTC<small>Bitcoin</small></div>
+        <div class="qty"><input type="number" id="btcQty" step="any" placeholder="0" min="0"><span>BTC</span></div>
+      </div>
+      <div class="crypto-meta"><span>Harga: <b id="btcPrice">—</b>/BTC</span><span>Nilai: <span class="val" id="btcVal">Rp 0</span></span></div>
     </div>
-    <div class="card">
-      <h2>💳 Hutang / Liabilitas</h2>
-      <div id="liabs"></div>
-      <button class="add" onclick="addRow('liab')">+ Tambah Hutang</button>
-      <div class="total"><span>Total Hutang</span><span id="totalLiab">Rp 0</span></div>
+
+    <div class="crypto-row">
+      <div class="crypto-top">
+        <div class="coin">XAUT<small>Tether Gold</small></div>
+        <div class="qty"><input type="number" id="xautQty" step="any" placeholder="0" min="0"><span>XAUT</span></div>
+      </div>
+      <div class="crypto-meta"><span>Harga: <b id="xautPrice">—</b>/XAUT</span><span>Nilai: <span class="val" id="xautVal">Rp 0</span></span></div>
     </div>
+
+    <div class="price-upd">
+      <span id="priceStatus">Harga: memuat…</span>
+      <button onclick="fetchPrices()">🔄 Refresh</button>
+    </div>
+
+    <div class="total"><span>Total Aset</span><span id="totalAsset">Rp 0</span></div>
+  </div>
+
+  <div class="card">
+    <h2>💳 Hutang / Liabilitas</h2>
+    <div id="liabs"></div>
+    <button class="add" onclick="addLiab()">+ Tambah Hutang</button>
+    <div class="total"><span>Total Hutang</span><span id="totalLiab">Rp 0</span></div>
   </div>
 
   <div class="card">
     <h2>🎯 Spending Cap (batas belanja/bulan)</h2>
     <div class="row">
-      <input type="number" class="nominal" id="spendingCap" placeholder="0" style="flex:1">
-      <span style="color:var(--muted);font-size:.85rem;">rupiah yang boleh kamu habiskan per bulan</span>
+      <input type="number" id="spendingCap" placeholder="0" min="0">
     </div>
-    <div class="tips">
-      <b>Rule:</b> saat gajian/dapat duit → <b>auto-pindah dulu</b> sebagian ke investasi (auto-debit), baru sisanya boleh dipakai. "Dapat duit → langsung hilang (ke investasi) → sisanya bebas."
-    </div>
+    <div class="tips"><b>Rule:</b> dapat duit → auto-pindah dulu ke investasi (BTC/XAUT) → sisanya bebas dipakai.</div>
   </div>
 
   <div style="margin-bottom:14px;">
@@ -82,75 +107,96 @@
 
   <div class="card">
     <h2>📈 Riwayat Net Worth</h2>
-    <table id="history"><thead><tr><th>Bulan</th><th>Aset</th><th>Hutang</th><th>Net Worth</th><th>Δ vs bulan lalu</th></tr></thead><tbody></tbody></table>
-    <div class="tips" style="margin-top:10px;">
-      <b>Cara pakai:</b> tetapkan <b>cut-off date</b> (misal tanggal 25). Tiap tanggal itu, buka halaman ini → update angka → klik <b>Simpan Snapshot</b>. Kalau net worth <b>naik</b> tiap bulan, kamu makin dekat bebas finansial. Kalau <b>turun</b>, cek: investasi salah? spending bocor? hutang nggak terkontrol?
+    <table id="history"><thead><tr><th>Bulan</th><th>Aset</th><th>Hutang</th><th>Net Worth</th><th>Δ</th></tr></thead><tbody></tbody></table>
+    <div class="tips">
+      <b>Cara pakai:</b> tiap tanggal cut-off (misal 25), buka halaman ini → cek harga (otomatis) → klik <b>Simpan Snapshot</b>. Net worth naik tiap bulan = makin dekat bebas finansial.
     </div>
   </div>
 
 <script>
-const KEY='assetTracker.v1';
+const KEY='networthTracker.v2';
 let state=load();
 
-function load(){
-  try{return JSON.parse(localStorage.getItem(KEY))||defaultState();}catch(e){return defaultState();}
-}
 function defaultState(){
-  return {
-    assets:[{n:'Saham',v:0},{n:'Reksadana',v:0},{n:'Cash Bank',v:0},{n:'Crypto (BTC)',v:0},{n:'Emas (Gold)',v:0},{n:'Properti',v:0},{n:'Akun Trading',v:0}],
-    liabs:[{n:'Kartu Kredit',v:0},{n:'Cicilan Motor',v:0},{n:'Cicilan Rumah (KPR)',v:0}],
-    spendingCap:0,
-    history:[]
-  };
+  return { btcQty:0, xautQty:0, liabs:[{n:'Kartu Kredit',v:0},{n:'Cicilan',v:0}],
+    spendingCap:0, history:[], prices:{btc:null,xaut:null,updatedAt:null} };
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function load(){ try{return JSON.parse(localStorage.getItem(KEY))||defaultState();}catch(e){return defaultState();} }
+function save(){ localStorage.setItem(KEY,JSON.stringify(state)); }
+function f(n){ return 'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID'); }
 
-function addRow(type){
-  const arr = type==='asset' ? state.assets : state.liabs;
-  arr.push({n:'',v:0});
-  save(); render();
+function calc(){
+  const btc=(+state.btcQty||0)*(+state.prices.btc||0);
+  const xaut=(+state.xautQty||0)*(+state.prices.xaut||0);
+  const totalAsset=btc+xaut;
+  const totalLiab=state.liabs.reduce((s,r)=>s+(+r.v||0),0);
+  return {btc,xaut,totalAsset,totalLiab,net:totalAsset-totalLiab};
 }
-function delRow(type,i){
-  const arr = type==='asset' ? state.assets : state.liabs;
-  arr.splice(i,1); save(); render();
-}
+
 function render(){
-  const aEl=document.getElementById('assets'), lEl=document.getElementById('liabs');
-  aEl.innerHTML=''; lEl.innerHTML='';
-  state.assets.forEach((r,i)=>{ aEl.appendChild(rowHTML('asset',i,r)); });
-  state.liabs.forEach((r,i)=>{ lEl.appendChild(rowHTML('liab',i,r)); });
-  const ta=state.assets.reduce((s,r)=>s+(+r.v||0),0);
-  const tl=state.liabs.reduce((s,r)=>s+(+r.v||0),0);
-  const nw=ta-tl;
-  document.getElementById('totalAsset').textContent=f(ta);
-  document.getElementById('totalLiab').textContent=f(tl);
-  const nwEl=document.getElementById('netWorth');
-  nwEl.textContent=f(nw); nwEl.className='big '+(nw>=0?'pos':'neg');
-  document.getElementById('netDetail').textContent=`Aset ${f(ta)} — Hutang ${f(tl)}`;
+  const c=calc();
+  document.getElementById('btcQty').value=state.btcQty||'';
+  document.getElementById('xautQty').value=state.xautQty||'';
+  document.getElementById('btcPrice').textContent=state.prices.btc?f(state.prices.btc):'—';
+  document.getElementById('xautPrice').textContent=state.prices.xaut?f(state.prices.xaut):'—';
+  document.getElementById('btcVal').textContent=f(c.btc);
+  document.getElementById('xautVal').textContent=f(c.xaut);
+  document.getElementById('totalAsset').textContent=f(c.totalAsset);
+  document.getElementById('totalLiab').textContent=f(c.totalLiab);
+  const nw=document.getElementById('netWorth'); nw.textContent=f(c.net);
+  nw.className='big '+(c.net>=0?'pos':'neg');
+  document.getElementById('netDetail').textContent=`Aset ${f(c.totalAsset)} — Hutang ${f(c.totalLiab)}`;
   document.getElementById('spendingCap').value=state.spendingCap||'';
-  renderHistory();
+  const st=document.getElementById('priceStatus');
+  if(state.prices.updatedAt){
+    const d=new Date(state.prices.updatedAt);
+    st.textContent='Harga terupdate: '+d.toLocaleString('id-ID');
+    st.className=((Date.now()-d.getTime())>3600000)?'offline':'';
+  } else st.textContent='Harga: belum dimuat';
+  renderLiabs(); renderHistory();
 }
-function rowHTML(type,i,r){
-  const d=document.createElement('div'); d.className='row';
-  d.innerHTML=`<input class="nama" placeholder="${type==='asset'?'Nama aset':'Nama hutang'}" value="${r.n}">
-    <input type="number" class="nominal" placeholder="0" value="${r.v}">
-    <button class="del" title="hapus">✕</button>`;
-  d.querySelector('.nama').oninput=e=>{r.n=e.target.value;save();};
-  d.querySelector('.nominal').oninput=e=>{r.v=+e.target.value||0;save();render();};
-  d.querySelector('.del').onclick=()=>delRow(type,i);
-  return d;
+
+function renderLiabs(){
+  const el=document.getElementById('liabs'); el.innerHTML='';
+  state.liabs.forEach((r,i)=>{
+    const d=document.createElement('div'); d.className='row';
+    d.innerHTML=`<input placeholder="Nama hutang" value="${r.n}">
+      <input type="number" class="nominal" placeholder="0" value="${r.v}">
+      <button class="del" title="hapus">✕</button>`;
+    d.querySelector('input').oninput=e=>{r.n=e.target.value;save();};
+    d.querySelector('.nominal').oninput=e=>{r.v=+e.target.value||0;save();render();};
+    d.querySelector('.del').onclick=()=>{state.liabs.splice(i,1);save();render();};
+    el.appendChild(d);
+  });
 }
+function addLiab(){ state.liabs.push({n:'',v:0}); save(); render(); }
+
+async function fetchPrices(){
+  const st=document.getElementById('priceStatus'); st.textContent='Harga: memuat…';
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,tether-gold&vs_currencies=idr');
+    const d=await r.json();
+    if(d.bitcoin && d['tether-gold']){
+      state.prices.btc=d.bitcoin.idr; state.prices.xaut=d['tether-gold'].idr;
+      state.prices.updatedAt=Date.now(); save(); render();
+    } else throw new Error('bad data');
+  }catch(e){
+    st.textContent='Gagal ambil harga (offline/rate-limit) — pakai harga terakhir.';
+    st.className='offline'; render();
+  }
+}
+
 function saveSnapshot(){
-  const ta=state.assets.reduce((s,r)=>s+(+r.v||0),0);
-  const tl=state.liabs.reduce((s,r)=>s+(+r.v||0),0);
+  const c=calc();
   const now=new Date();
   const label=`${now.toLocaleString('id-ID',{month:'short',year:'numeric'})} ${now.getDate()}`;
   const prev=state.history[state.history.length-1];
-  const delta=prev ? (ta-tl)-prev.net : 0;
-  state.history.push({label,asset:ta,liab:tl,net:ta-tl,delta});
+  const delta=prev?c.net-prev.net:0;
+  state.history.push({label,asset:c.totalAsset,liab:c.totalLiab,net:c.net,delta});
   save(); render();
-  alert(`Snapshot tersimpan: ${label}\nNet worth ${f(ta-tl)} ${delta>=0?'(+'+f(delta)+')':'(−'+f(Math.abs(delta))+')'}`);
+  alert(`Snapshot tersimpan: ${label}\nNet worth ${f(c.net)} ${delta>=0?'(+'+f(delta)+')':'(−'+f(Math.abs(delta))+')'}`);
 }
+
 function renderHistory(){
   const tb=document.querySelector('#history tbody'); tb.innerHTML='';
   [...state.history].reverse().forEach(h=>{
@@ -160,16 +206,22 @@ function renderHistory(){
     tb.appendChild(tr);
   });
 }
+
 function exportCSV(){
   const rows=[['Bulan','Aset','Hutang','Net Worth','Delta']];
   state.history.forEach(h=>rows.push([h.label,h.asset,h.liab,h.net,h.delta]));
   const csv=rows.map(r=>r.join(',')).join('\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='aset-tracker.csv'; a.click();
+  a.download='networth.csv'; a.click();
 }
-function clearAll(){ if(confirm('Hapus semua data tracker?')){localStorage.removeItem(KEY);state=defaultState();render();} }
-function f(n){return 'Rp '+Number(n).toLocaleString('id-ID');}
+function clearAll(){ if(confirm('Hapus semua data?')){localStorage.removeItem(KEY);state=defaultState();render();} }
+
+document.getElementById('btcQty').oninput=e=>{state.btcQty=+e.target.value||0;save();render();};
+document.getElementById('xautQty').oninput=e=>{state.xautQty=+e.target.value||0;save();render();};
+document.getElementById('spendingCap').oninput=e=>{state.spendingCap=+e.target.value||0;save();};
+
 render();
+fetchPrices();
 </script>
 </body>
 </html>
