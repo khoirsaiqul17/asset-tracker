@@ -63,7 +63,7 @@
     <div class="crypto-row">
       <div class="crypto-top">
         <div class="coin">BTC<small>Bitcoin</small></div>
-        <div class="qty"><input type="number" id="btcQty" step="any" placeholder="0" min="0"><span>BTC</span></div>
+        <div class="qty"><input type="text" id="btcQty" inputmode="decimal" placeholder="0"><span>BTC</span></div>
       </div>
       <div class="crypto-meta"><span>Harga: <b id="btcPrice">—</b>/BTC</span><span>Nilai: <span class="val" id="btcVal">Rp 0</span></span></div>
     </div>
@@ -71,7 +71,7 @@
     <div class="crypto-row">
       <div class="crypto-top">
         <div class="coin">XAUT<small>Tether Gold</small></div>
-        <div class="qty"><input type="number" id="xautQty" step="any" placeholder="0" min="0"><span>XAUT</span></div>
+        <div class="qty"><input type="text" id="xautQty" inputmode="decimal" placeholder="0"><span>XAUT</span></div>
       </div>
       <div class="crypto-meta"><span>Harga: <b id="xautPrice">—</b>/XAUT</span><span>Nilai: <span class="val" id="xautVal">Rp 0</span></span></div>
     </div>
@@ -131,6 +131,7 @@ function defaultState(){
 function load(){ try{return JSON.parse(localStorage.getItem(KEY))||defaultState();}catch(e){return defaultState();} }
 function save(){ localStorage.setItem(KEY,JSON.stringify(state)); }
 function f(n){ return 'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID'); }
+function num(v){ const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?0:n; }
 
 function calc(){
   const btc=(+state.btcQty||0)*(+state.prices.btc||0);
@@ -141,10 +142,9 @@ function calc(){
   return {btc,xaut,other,totalAsset,totalLiab,net:totalAsset-totalLiab};
 }
 
-function render(){
+// update HANYA hasil hitung — tidak menyentuh input/daftar (biar ngetik aman)
+function renderComputed(){
   const c=calc();
-  document.getElementById('btcQty').value=state.btcQty||'';
-  document.getElementById('xautQty').value=state.xautQty||'';
   document.getElementById('btcPrice').textContent=state.prices.btc?f(state.prices.btc):'—';
   document.getElementById('xautPrice').textContent=state.prices.xaut?f(state.prices.xaut):'—';
   document.getElementById('btcVal').textContent=f(c.btc);
@@ -155,14 +155,18 @@ function render(){
   const nw=document.getElementById('netWorth'); nw.textContent=f(c.net);
   nw.className='big '+(c.net>=0?'pos':'neg');
   document.getElementById('netDetail').textContent=`Aset ${f(c.totalAsset)} — Hutang ${f(c.totalLiab)}`;
-  document.getElementById('spendingCap').value=state.spendingCap||'';
   const st=document.getElementById('priceStatus');
   if(state.prices.updatedAt){
     const d=new Date(state.prices.updatedAt);
     st.textContent='Harga terupdate: '+d.toLocaleString('id-ID');
     st.className=((Date.now()-d.getTime())>3600000)?'offline':'';
   } else st.textContent='Harga: belum dimuat';
-  renderLiabs(); renderOtherAssets(); renderHistory();
+}
+
+function syncInputs(){
+  document.getElementById('btcQty').value=state.btcQty||'';
+  document.getElementById('xautQty').value=state.xautQty||'';
+  document.getElementById('spendingCap').value=state.spendingCap||'';
 }
 
 function renderLiabs(){
@@ -173,12 +177,12 @@ function renderLiabs(){
       <input type="number" class="nominal" placeholder="0" value="${r.v}">
       <button class="del" title="hapus">✕</button>`;
     d.querySelector('input').oninput=e=>{r.n=e.target.value;save();};
-    d.querySelector('.nominal').oninput=e=>{r.v=+e.target.value||0;save();render();};
-    d.querySelector('.del').onclick=()=>{state.liabs.splice(i,1);save();render();};
+    d.querySelector('.nominal').oninput=e=>{r.v=+e.target.value||0;save();renderComputed();};
+    d.querySelector('.del').onclick=()=>{state.liabs.splice(i,1);save();renderLiabs();renderComputed();};
     el.appendChild(d);
   });
 }
-function addLiab(){ state.liabs.push({n:'',v:0}); save(); render(); }
+function addLiab(){ state.liabs.push({n:'',v:0}); save(); renderLiabs(); }
 
 function renderOtherAssets(){
   const el=document.getElementById('otherAssets'); el.innerHTML='';
@@ -188,19 +192,18 @@ function renderOtherAssets(){
       <input type="number" class="nominal" placeholder="0" value="${r.v}">
       <button class="del" title="hapus">✕</button>`;
     d.querySelector('input').oninput=e=>{r.n=e.target.value;save();};
-    d.querySelector('.nominal').oninput=e=>{r.v=+e.target.value||0;save();render();};
-    d.querySelector('.del').onclick=()=>{state.otherAssets.splice(i,1);save();render();};
+    d.querySelector('.nominal').oninput=e=>{r.v=+e.target.value||0;save();renderComputed();};
+    d.querySelector('.del').onclick=()=>{state.otherAssets.splice(i,1);save();renderOtherAssets();renderComputed();};
     el.appendChild(d);
   });
 }
-function addOther(){ state.otherAssets.push({n:'',v:0}); save(); render(); }
+function addOther(){ state.otherAssets.push({n:'',v:0}); save(); renderOtherAssets(); }
 
 function migrate(){
-  // pindahkan data dari tracker versi lama (nilai Rupiah -> jumlah token)
   try{
     const old = JSON.parse(localStorage.getItem('assetTracker.v1'));
     if(!old || !old.assets) return false;
-    if(state.btcQty || state.xautQty || (state.otherAssets||[]).length) return false; // jangan timpa data baru
+    if(state.btcQty || state.xautQty || (state.otherAssets||[]).length) return false;
     const btcOld = old.assets.find(a=>a.n && a.n.toLowerCase().includes('crypto'))?.v || 0;
     const emasOld = old.assets.find(a=>a.n && a.n.toLowerCase().includes('emas'))?.v || 0;
     let changed = false;
@@ -208,7 +211,7 @@ function migrate(){
     if(emasOld && state.prices.xaut){ state.xautQty = emasOld / state.prices.xaut; changed = true; }
     const others = old.assets.filter(a=>a.n && !a.n.toLowerCase().includes('crypto') && !a.n.toLowerCase().includes('emas') && (+a.v||0)>0);
     if(others.length){ state.otherAssets = others.map(a=>({n:a.n, v:+a.v||0})); changed = true; }
-    if(changed){ save(); render(); return true; }
+    if(changed){ save(); return true; }
   }catch(e){}
   return false;
 }
@@ -220,12 +223,13 @@ async function fetchPrices(){
     const d=await r.json();
     if(d.bitcoin && d['tether-gold']){
       state.prices.btc=d.bitcoin.idr; state.prices.xaut=d['tether-gold'].idr;
-      state.prices.updatedAt=Date.now(); save(); render();
-      migrate();
+      state.prices.updatedAt=Date.now(); save();
+      if(migrate()){ syncInputs(); renderLiabs(); renderOtherAssets(); }
+      renderComputed();
     } else throw new Error('bad data');
   }catch(e){
     st.textContent='Gagal ambil harga (offline/rate-limit) — pakai harga terakhir.';
-    st.className='offline'; render();
+    st.className='offline'; renderComputed();
   }
 }
 
@@ -236,8 +240,9 @@ function saveSnapshot(){
   const prev=state.history[state.history.length-1];
   const delta=prev?c.net-prev.net:0;
   state.history.push({label,asset:c.totalAsset,liab:c.totalLiab,net:c.net,delta});
-  save(); render();
-  alert(`Snapshot tersimpan: ${label}\nNet worth ${f(c.net)} ${delta>=0?'(+'+f(delta)+')':'(−'+f(Math.abs(delta))+')'}`);
+  save(); renderHistory();
+  alert(`Snapshot tersimpan: ${label}
+Net worth ${f(c.net)} ${delta>=0?'(+'+f(delta)+')':'(−'+f(Math.abs(delta))+')'}`);
 }
 
 function renderHistory(){
@@ -253,18 +258,23 @@ function renderHistory(){
 function exportCSV(){
   const rows=[['Bulan','Aset','Hutang','Net Worth','Delta']];
   state.history.forEach(h=>rows.push([h.label,h.asset,h.liab,h.net,h.delta]));
-  const csv=rows.map(r=>r.join(',')).join('\n');
+  const csv=rows.map(r=>r.join(',')).join(String.fromCharCode(10));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='networth.csv'; a.click();
 }
-function clearAll(){ if(confirm('Hapus semua data?')){localStorage.removeItem(KEY);state=defaultState();render();} }
+function clearAll(){ if(confirm('Hapus semua data?')){localStorage.removeItem(KEY);state=defaultState();syncInputs();renderLiabs();renderOtherAssets();renderComputed();renderHistory();} }
 
-document.getElementById('btcQty').oninput=e=>{state.btcQty=+e.target.value||0;save();render();};
-document.getElementById('xautQty').oninput=e=>{state.xautQty=+e.target.value||0;save();render();};
+document.getElementById('btcQty').oninput=e=>{state.btcQty=num(e.target.value);save();renderComputed();};
+document.getElementById('xautQty').oninput=e=>{state.xautQty=num(e.target.value);save();renderComputed();};
 document.getElementById('spendingCap').oninput=e=>{state.spendingCap=+e.target.value||0;save();};
 
-render();
+syncInputs();
+renderLiabs();
+renderOtherAssets();
+renderComputed();
+renderHistory();
 fetchPrices();
+
 </script>
 </body>
 </html>
