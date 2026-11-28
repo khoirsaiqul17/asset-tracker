@@ -81,7 +81,14 @@
       <button onclick="fetchPrices()">🔄 Refresh</button>
     </div>
 
-    <div class="total"><span>Total Aset</span><span id="totalAsset">Rp 0</span></div>
+    <div class="total"><span>Subtotal Crypto</span><span id="totalAsset">Rp 0</span></div>
+  </div>
+
+  <div class="card">
+    <h2>🏦 Aset Lain (Bank, dll)</h2>
+    <div id="otherAssets"></div>
+    <button class="add" onclick="addOther()">+ Tambah Aset</button>
+    <div class="total"><span>Total Aset Lain</span><span id="totalOther">Rp 0</span></div>
   </div>
 
   <div class="card">
@@ -118,7 +125,7 @@ const KEY='networthTracker.v2';
 let state=load();
 
 function defaultState(){
-  return { btcQty:0, xautQty:0, liabs:[{n:'Kartu Kredit',v:0},{n:'Cicilan',v:0}],
+  return { btcQty:0, xautQty:0, otherAssets:[], liabs:[{n:'Kartu Kredit',v:0},{n:'Cicilan',v:0}],
     spendingCap:0, history:[], prices:{btc:null,xaut:null,updatedAt:null} };
 }
 function load(){ try{return JSON.parse(localStorage.getItem(KEY))||defaultState();}catch(e){return defaultState();} }
@@ -128,9 +135,10 @@ function f(n){ return 'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID'); }
 function calc(){
   const btc=(+state.btcQty||0)*(+state.prices.btc||0);
   const xaut=(+state.xautQty||0)*(+state.prices.xaut||0);
-  const totalAsset=btc+xaut;
+  const other=(state.otherAssets||[]).reduce((s,r)=>s+(+r.v||0),0);
+  const totalAsset=btc+xaut+other;
   const totalLiab=state.liabs.reduce((s,r)=>s+(+r.v||0),0);
-  return {btc,xaut,totalAsset,totalLiab,net:totalAsset-totalLiab};
+  return {btc,xaut,other,totalAsset,totalLiab,net:totalAsset-totalLiab};
 }
 
 function render(){
@@ -141,7 +149,8 @@ function render(){
   document.getElementById('xautPrice').textContent=state.prices.xaut?f(state.prices.xaut):'—';
   document.getElementById('btcVal').textContent=f(c.btc);
   document.getElementById('xautVal').textContent=f(c.xaut);
-  document.getElementById('totalAsset').textContent=f(c.totalAsset);
+  document.getElementById('totalAsset').textContent=f(c.btc+c.xaut);
+  document.getElementById('totalOther').textContent=f(c.other);
   document.getElementById('totalLiab').textContent=f(c.totalLiab);
   const nw=document.getElementById('netWorth'); nw.textContent=f(c.net);
   nw.className='big '+(c.net>=0?'pos':'neg');
@@ -153,7 +162,7 @@ function render(){
     st.textContent='Harga terupdate: '+d.toLocaleString('id-ID');
     st.className=((Date.now()-d.getTime())>3600000)?'offline':'';
   } else st.textContent='Harga: belum dimuat';
-  renderLiabs(); renderHistory();
+  renderLiabs(); renderOtherAssets(); renderHistory();
 }
 
 function renderLiabs(){
@@ -171,17 +180,34 @@ function renderLiabs(){
 }
 function addLiab(){ state.liabs.push({n:'',v:0}); save(); render(); }
 
+function renderOtherAssets(){
+  const el=document.getElementById('otherAssets'); el.innerHTML='';
+  (state.otherAssets||[]).forEach((r,i)=>{
+    const d=document.createElement('div'); d.className='row';
+    d.innerHTML=`<input placeholder="Nama aset" value="${r.n}">
+      <input type="number" class="nominal" placeholder="0" value="${r.v}">
+      <button class="del" title="hapus">✕</button>`;
+    d.querySelector('input').oninput=e=>{r.n=e.target.value;save();};
+    d.querySelector('.nominal').oninput=e=>{r.v=+e.target.value||0;save();render();};
+    d.querySelector('.del').onclick=()=>{state.otherAssets.splice(i,1);save();render();};
+    el.appendChild(d);
+  });
+}
+function addOther(){ state.otherAssets.push({n:'',v:0}); save(); render(); }
+
 function migrate(){
   // pindahkan data dari tracker versi lama (nilai Rupiah -> jumlah token)
   try{
     const old = JSON.parse(localStorage.getItem('assetTracker.v1'));
     if(!old || !old.assets) return false;
-    if(state.btcQty || state.xautQty) return false; // jangan timpa data baru
+    if(state.btcQty || state.xautQty || (state.otherAssets||[]).length) return false; // jangan timpa data baru
     const btcOld = old.assets.find(a=>a.n && a.n.toLowerCase().includes('crypto'))?.v || 0;
     const emasOld = old.assets.find(a=>a.n && a.n.toLowerCase().includes('emas'))?.v || 0;
     let changed = false;
     if(btcOld && state.prices.btc){ state.btcQty = btcOld / state.prices.btc; changed = true; }
     if(emasOld && state.prices.xaut){ state.xautQty = emasOld / state.prices.xaut; changed = true; }
+    const others = old.assets.filter(a=>a.n && !a.n.toLowerCase().includes('crypto') && !a.n.toLowerCase().includes('emas') && (+a.v||0)>0);
+    if(others.length){ state.otherAssets = others.map(a=>({n:a.n, v:+a.v||0})); changed = true; }
     if(changed){ save(); render(); return true; }
   }catch(e){}
   return false;
