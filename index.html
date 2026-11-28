@@ -171,6 +171,22 @@ function renderLiabs(){
 }
 function addLiab(){ state.liabs.push({n:'',v:0}); save(); render(); }
 
+function migrate(){
+  // pindahkan data dari tracker versi lama (nilai Rupiah -> jumlah token)
+  try{
+    const old = JSON.parse(localStorage.getItem('assetTracker.v1'));
+    if(!old || !old.assets) return false;
+    if(state.btcQty || state.xautQty) return false; // jangan timpa data baru
+    const btcOld = old.assets.find(a=>a.n && a.n.toLowerCase().includes('crypto'))?.v || 0;
+    const emasOld = old.assets.find(a=>a.n && a.n.toLowerCase().includes('emas'))?.v || 0;
+    let changed = false;
+    if(btcOld && state.prices.btc){ state.btcQty = btcOld / state.prices.btc; changed = true; }
+    if(emasOld && state.prices.xaut){ state.xautQty = emasOld / state.prices.xaut; changed = true; }
+    if(changed){ save(); render(); return true; }
+  }catch(e){}
+  return false;
+}
+
 async function fetchPrices(){
   const st=document.getElementById('priceStatus'); st.textContent='Harga: memuat…';
   try{
@@ -179,6 +195,7 @@ async function fetchPrices(){
     if(d.bitcoin && d['tether-gold']){
       state.prices.btc=d.bitcoin.idr; state.prices.xaut=d['tether-gold'].idr;
       state.prices.updatedAt=Date.now(); save(); render();
+      migrate();
     } else throw new Error('bad data');
   }catch(e){
     st.textContent='Gagal ambil harga (offline/rate-limit) — pakai harga terakhir.';
